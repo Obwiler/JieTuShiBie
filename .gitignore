@@ -1,0 +1,15 @@
+﻿# Build output
+ocr_tool/DoubaoOCR/bin/
+ocr_tool/DoubaoOCR/obj/
+node_modules/
+
+# Temp / screenshots
+screenshots/
+*.png
+!assets/*.png
+
+# IDE
+.vs/
+.idea/
+*.suo
+*.user

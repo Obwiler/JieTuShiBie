@@ -1,0 +1,6 @@
+﻿{
+  "description": "JieTuShiBie — screenshot recognition with Doubao + Windows OCR",
+  "dependencies": {
+    "playwright": "^1.60.0"
+  }
+}
