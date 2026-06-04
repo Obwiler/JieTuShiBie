@@ -29,11 +29,11 @@ class Program {
         if (args.Length < 1) { Usage(); return 1; }
         if (args[0] == "--hash") return HashMode();
 
-        // --desktop: minimize all, capture screen, restore
+        // --desktop: 最小化全部窗口 → 截图 → 恢复
         if (args[0] == "--desktop")
             return await IsolateAndCapture(IntPtr.Zero, captureScreen: true);
 
-        // --win <title> [--isolate]
+        // --win <标题> [--isolate]
         if (args[0] == "--win" && args.Length >= 2) {
             bool isolate = args.Length >= 3 && args[2] == "--isolate";
             var hwnd = FindWindowByTitle(args[1]);
@@ -49,20 +49,22 @@ class Program {
     }
 
     static void Usage() {
-        Console.WriteLine("DoubaoOCR <image>                 — OCR a file");
-        Console.WriteLine("DoubaoOCR --hash                   — hash Doubao bottom");
-        Console.WriteLine("DoubaoOCR --win <title>            — OCR a window");
-        Console.WriteLine("DoubaoOCR --win <title> --isolate  — minimize others, OCR, restore");
-        Console.WriteLine("DoubaoOCR --desktop                — minimize all, OCR desktop, restore");
-        Console.WriteLine("DoubaoOCR --rect <x,y,w,h>         — OCR screen region");
+        Console.WriteLine("截图识别 使用说明：");
+        Console.WriteLine("  DoubaoOCR <图片>                  — 识别图片文件");
+        Console.WriteLine("  DoubaoOCR --win <标题>             — 识别指定窗口");
+        Console.WriteLine("  DoubaoOCR --win <标题> --isolate   — 隔离模式（最小化其他→截图→恢复）");
+        Console.WriteLine("  DoubaoOCR --desktop                — 桌面模式（清场→截图→恢复）");
+        Console.WriteLine("  DoubaoOCR --rect <x,y,w,h>         — 识别屏幕区域");
+        Console.WriteLine("  DoubaoOCR --hash                   — 豆包响应完成检测");
     }
 
-    // ---- core: isolate window, capture, restore ----
+    // ---- 核心：隔离窗口 → 截图 → 恢复 ----
 
     static async Task<int> IsolateAndCapture(IntPtr keepHwnd, bool captureScreen) {
         var desktop = GetDesktopWindow();
         var minimized = new List<IntPtr>();
 
+        // 枚举所有可见窗口，最小化除目标以外的
         EnumWindows((h, _) => {
             if (h == desktop) return true;
             if (h == keepHwnd) return true;
@@ -78,7 +80,7 @@ class Program {
 
         await Task.Delay(400);
 
-        // Capture either the kept window or full screen
+        // 截图：全屏或指定窗口
         Bitmap bmp;
         if (captureScreen) {
             var bounds = System.Windows.Forms.Screen.PrimaryScreen.Bounds;
@@ -93,7 +95,7 @@ class Program {
             g.CopyFromScreen(r.L, r.T, 0, 0, new Size(w, h));
         }
 
-        // Restore in background
+        // 后台异步恢复所有被最小化的窗口
         _ = Task.Run(() => {
             Thread.Sleep(300);
             foreach (var h in minimized) ShowWindow(h, SW_RESTORE);
@@ -104,7 +106,7 @@ class Program {
         return 0;
     }
 
-    // ---- simple window/rect capture (no isolation) ----
+    // ---- 直接窗口/区域截图（不隔离） ----
 
     static async Task<int> CaptureWindowRect(IntPtr hwnd) {
         GetWindowRect(hwnd, out RECT r);
@@ -116,6 +118,7 @@ class Program {
         return 0;
     }
 
+    // 按标题模糊查找窗口（含英文忽略大小写）
     static IntPtr FindWindowByTitle(string search) {
         IntPtr found = IntPtr.Zero;
         EnumWindows((h, _) => {
@@ -131,8 +134,9 @@ class Program {
         return found;
     }
 
-    // ---- hash, rect, file, engine ----
+    // ---- 哈希、区域、文件、OCR 引擎 ----
 
+    // 豆包底部区域像素哈希（用于检测回复是否完成）
     static int HashMode() {
         var p = System.Diagnostics.Process.GetProcessesByName("Doubao")
             .FirstOrDefault(x => x.MainWindowHandle != IntPtr.Zero);
@@ -151,6 +155,7 @@ class Program {
         return 0;
     }
 
+    // 屏幕区域识别
     static async Task<int> CaptureRect(string spec) {
         var parts=spec.Split(','); if(parts.Length!=4){Console.Error.WriteLine("RECT_FORMAT:x,y,w,h");return 1;}
         int x=int.Parse(parts[0]),y=int.Parse(parts[1]),w=int.Parse(parts[2]),h=int.Parse(parts[3]);
@@ -161,6 +166,7 @@ class Program {
         await OcrBitmap(b); return 0;
     }
 
+    // 文件 OCR
     static async Task<int> OcrFile(string path) {
         if (!File.Exists(path)) { Console.Error.WriteLine("FILE_NOT_FOUND"); return 1; }
         var f=await StorageFile.GetFileFromPathAsync(path);
@@ -168,6 +174,7 @@ class Program {
         await OcrStream(s); return 0;
     }
 
+    // Bitmap → 内存流 → OCR（零磁盘 IO）
     static async Task OcrBitmap(Bitmap bmp) {
         using var ms = new MemoryStream();
         bmp.Save(ms, ImageFormat.Png);
@@ -175,6 +182,7 @@ class Program {
         await OcrStream(ms.AsRandomAccessStream());
     }
 
+    // Windows 系统 OCR 引擎（中文）
     static async Task OcrStream(IRandomAccessStream stream) {
         try {
             var d=await BitmapDecoder.CreateAsync(stream);

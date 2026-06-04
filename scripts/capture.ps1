@@ -16,6 +16,6 @@ b.Save(p,ImageFormat.Png);}}
 $proc = Get-Process -Name Doubao -EA 0 | Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1
 if (-not $proc) { Write-Output "NO_WINDOW"; exit 1 }
 
-# Capture WITHOUT bringing to foreground
+# 静默截图（不把窗口拉到前台）
 [WCap]::Capture($proc.MainWindowHandle, $OutPath)
 Write-Output "OK"

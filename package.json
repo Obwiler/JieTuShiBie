@@ -1,5 +1,5 @@
 ﻿{
-  "description": "JieTuShiBie — screenshot recognition with Doubao + Windows OCR",
+  "description": "截图识别 —— Windows OCR 命令行工具，支持豆包 AI + 系统 OCR 双引擎",
   "dependencies": {
     "playwright": "^1.60.0"
   }

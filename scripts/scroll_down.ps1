@@ -12,7 +12,7 @@ public class WA { [DllImport("user32.dll")]public static extern bool SetForegrou
 [WA]::SetForegroundWindow($proc.MainWindowHandle)
 Start-Sleep -Milliseconds 150
 
-# PageDown to scroll conversation down
+# PageDown 向下翻页
 [System.Windows.Forms.SendKeys]::SendWait("{PGDN}")
 Start-Sleep -Milliseconds 200
 Write-Output "DOWN"

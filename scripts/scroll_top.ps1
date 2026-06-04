@@ -12,7 +12,7 @@ public class WA { [DllImport("user32.dll")]public static extern bool SetForegrou
 [WA]::SetForegroundWindow($proc.MainWindowHandle)
 Start-Sleep -Milliseconds 200
 
-# Ctrl+Home to scroll to top of conversation
+# Ctrl+Home 回到对话顶部
 [System.Windows.Forms.SendKeys]::SendWait("^{HOME}")
 Start-Sleep -Milliseconds 300
 Write-Output "TOP"

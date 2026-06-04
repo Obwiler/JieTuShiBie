@@ -2,12 +2,12 @@
 
 Add-Type -AssemblyName System.Windows.Forms,System.Drawing
 
-# Load image to clipboard
+# 把图片加载到剪贴板
 $img = [System.Drawing.Image]::FromFile($ImagePath)
 [System.Windows.Forms.Clipboard]::SetImage($img)
 $img.Dispose()
 
-# Win32 helpers (define once, no capture)
+# Win32 辅助函数（只定义一次）
 Add-Type -TypeDef @"
 using System;using System.Runtime.InteropServices;
 public class WC{
@@ -23,19 +23,19 @@ $proc = Get-Process -Name Doubao -EA 0 | Where-Object { $_.MainWindowHandle -ne 
 if (-not $proc) { Write-Output "NO_WINDOW"; exit 1 }
 $hwnd = $proc.MainWindowHandle
 
-# Maximize
+# 最大化豆包窗口
 [WC]::ShowWindow($hwnd, 3)
 Start-Sleep -Milliseconds 400
 
-# Remember current foreground window
+# 记住当前前台窗口
 $prevFg = [WC]::GetForegroundWindow()
 
-# Brief focus for paste only
+# 短暂聚焦豆包，只为了粘贴
 [WC]::AllowSetForegroundWindow($proc.Id)
 [WC]::SetForegroundWindow($hwnd)
 Start-Sleep -Milliseconds 200
 
-# New conversation + paste + send
+# 新建对话 + 粘贴 + 发送
 [System.Windows.Forms.SendKeys]::SendWait("^k")
 Start-Sleep -Milliseconds 500
 [System.Windows.Forms.SendKeys]::SendWait("^v")
@@ -43,7 +43,7 @@ Start-Sleep -Milliseconds 200
 [System.Windows.Forms.SendKeys]::SendWait("{ENTER}")
 Write-Output "PASTED"
 
-# Restore previous foreground window immediately
+# 立即恢复之前的前台窗口
 Start-Sleep -Milliseconds 300
 if ($prevFg -ne [IntPtr]::Zero) {
     [WC]::AllowSetForegroundWindow(-1)

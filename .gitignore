@@ -1,9 +1,9 @@
-# Build output
+﻿# 编译输出
 ocr_tool/DoubaoOCR/bin/
 ocr_tool/DoubaoOCR/obj/
 node_modules/
 
-# Temp / screenshots
+# 截图缓存
 screenshots/
 *.png
 !assets/*.png
@@ -14,4 +14,5 @@ screenshots/
 *.suo
 *.user
 
+# 调试脚本
 debug/

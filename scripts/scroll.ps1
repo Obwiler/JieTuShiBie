@@ -5,12 +5,12 @@ if (-not $proc) { Write-Output "NO_WINDOW"; exit 1 }
 
 Add-Type -TypeDef @"
 using System;using System.Runtime.InteropServices;
-public class WA{ [DllImport("user32.dll")]public static extern bool SetForegroundWindow(IntPtr h);}
+public class WA { [DllImport("user32.dll")]public static extern bool SetForegroundWindow(IntPtr h);}
 "@
 [WA]::SetForegroundWindow($proc.MainWindowHandle)
 Start-Sleep -Milliseconds 200
 
-# Scroll down in the conversation area (PageDown)
+# 用 PageDown 在对话区域向下滚动
 [System.Windows.Forms.SendKeys]::SendWait("{PGDN}")
 Start-Sleep -Milliseconds 300
 [System.Windows.Forms.SendKeys]::SendWait("{PGDN}")

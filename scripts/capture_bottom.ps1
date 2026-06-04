@@ -17,7 +17,7 @@ b.Save(p,ImageFormat.Png);}}
 $proc = Get-Process -Name Doubao -EA 0 | Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1
 if (-not $proc) { Write-Output "NO_WINDOW"; exit 1 }
 
-# Capture bottom 15% (where "stop generating" button lives)
+# 截取窗口底部 15%（"停止生成"按钮所在区域）
 $rect = New-Object WCap+RECT
 [WCap]::GetWindowRect($proc.MainWindowHandle, [ref]$rect)
 $fullH = $rect.B - $rect.T
