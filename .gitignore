@@ -1,4 +1,4 @@
-﻿# Build output
+# Build output
 ocr_tool/DoubaoOCR/bin/
 ocr_tool/DoubaoOCR/obj/
 node_modules/
@@ -13,3 +13,5 @@ screenshots/
 .idea/
 *.suo
 *.user
+
+debug/
