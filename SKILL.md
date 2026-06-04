@@ -2,44 +2,55 @@
 
 ## 用法
 
+### OCR 引擎（6 模式）
+
 ```powershell
 dotnet DoubaoOCR.dll <image>                 # OCR 图片文件
-dotnet DoubaoOCR.dll --win <title>            # OCR 窗口（快速，不操作其他窗口）
+dotnet DoubaoOCR.dll --win <title>            # OCR 窗口（快速模式）
 dotnet DoubaoOCR.dll --win <title> --isolate  # OCR 窗口（隔离：最小化其他→截图→恢复）
-dotnet DoubaoOCR.dll --desktop                # OCR 桌面（= --isolate 全屏）
+dotnet DoubaoOCR.dll --desktop                # OCR 桌面（全屏清场→截图→恢复）
 dotnet DoubaoOCR.dll --rect <x,y,w,h>         # OCR 屏幕区域
 dotnet DoubaoOCR.dll --hash                   # 豆包响应完成检测
 
 # PowerShell 封装
-run_ocr.ps1 -WindowName "Codex"
-run_ocr.ps1 -WindowName "Codex" -Isolate
-run_ocr.ps1 -Desktop
-run_ocr.ps1 -Rect "0,0,400,200"
-run_ocr.ps1 -ImagePath "shot.png"
+.\scripts\run_ocr.ps1 -WindowName "Codex"
+.\scripts\run_ocr.ps1 -WindowName "Codex" -Isolate
+.\scripts\run_ocr.ps1 -Desktop
+.\scripts\run_ocr.ps1 -Rect "0,0,400,200"
+.\scripts\run_ocr.ps1 -ImagePath "shot.png"
+```
 
-# 完整豆包管道
+### 豆包 AI 管道
+
+```powershell
 node doubao_recognize.js <image_path> [project_name]
 ```
 
-## 模式矩阵
+流水线：粘贴→哈希轮询→智能滚动（自适应页数+中途哈希检测）→截图→OCR→噪声过滤。
 
-| 模式 | 命令 | 耗时 | 说明 |
-|------|------|------|------|
-| 文件 | `<path>` | 0.5s | OCR 图片文件 |
-| 窗口 | `--win X` | 0.7s | 直接截图，不操作窗口 |
-| 隔离窗口 | `--win X --isolate` | 1.1s | 最小化其他→截图→恢复 |
-| 桌面 | `--desktop` | 1.4s | 隔离 + 全屏截图 |
-| 区域 | `--rect x,y,w,h` | 0.4s | 屏幕坐标矩形 |
-| 哈希 | `--hash` | 0.4s | 豆包底部像素哈希 |
+### 辅助脚本
+
+```powershell
+.\scripts\capture.ps1 <out_path>             # 截豆包窗口
+.\scripts\paste_maximize.ps1 <img> <out>     # 粘贴图片到豆包
+.\scripts\hash_bottom.ps1                     # 豆包底部像素哈希
+.\scripts\scroll_down.ps1                     # 向下滚动
+.\scripts\scroll_top.ps1                      # 回到顶部
+.\scripts\capture_bottom.ps1 <out>            # 截窗口底部
+```
+
+## 编译与测试
+
+```powershell
+cd ocr_tool\DoubaoOCR
+dotnet publish -c Release -r win-x64 --self-contained false
+```
 
 ## 架构
 
 `IsolateAndCapture(keepHwnd, captureScreen)` 是核心泛化方法：
-- 保留 `keepHwnd`（或桌面），其余窗口全部最小化
+- 保留目标窗口（或桌面），其余可见窗口全部最小化
 - 截图（全屏或指定窗口）
 - 后台异步恢复所有窗口
 
-`--desktop` = `IsolateAndCapture(IntPtr.Zero, true)`
-`--win X --isolate` = `IsolateAndCapture(hwnd, false)`
-
-OCR 引擎：Windows.Media.Ocr (zh-Hans-CN)，内存流直送，零临时文件。
+OCR 引擎：Windows.Media.Ocr (zh-Hans-CN)，全程内存流，零临时文件。
